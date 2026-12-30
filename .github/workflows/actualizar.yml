@@ -1,0 +1,98 @@
+# Tarea semanal: GitHub enciende un ordenador suyo, recoge los datos de Steam y actualiza la web.
+# No hace falta tener el tuyo encendido.
+name: Actualizar datos
+
+on:
+  # Todos los lunes a las 4:23, hora universal (5:23 en invierno y 6:23 en verano en la España peninsular).
+  # No es una hora en punto porque a esas horas GitHub va más cargado y puede retrasar u omitir tareas.
+  schedule:
+    - cron: "23 4 * * 1"
+  # También se puede lanzar a mano desde la pestaña "Actions", eligiendo qué hacer.
+  workflow_dispatch:
+    inputs:
+      tarea:
+        description: "Qué quieres hacer"
+        type: choice
+        default: probar
+        options:
+          - probar      # un minuto: comprueba si Steam contesta desde GitHub, sin cambiar nada
+          - actualizar  # una hora como mucho: recoge todo y actualiza los datos
+          - publicar    # un minuto: publica la web con los datos que ya hay
+
+# Nunca dos a la vez: se pisarían los datos.
+concurrency:
+  group: actualizar-datos
+  cancel-in-progress: false
+
+# De entrada, solo permiso para leer. Cada trabajo pide aparte lo que necesita.
+permissions:
+  contents: read
+
+jobs:
+  probar:
+    if: github.event_name == 'workflow_dispatch' && inputs.tarea == 'probar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7      # copia el proyecto en ese ordenador
+      - uses: actions/setup-node@v7    # instala el programa que ejecuta nuestro código
+        with:
+          node-version: 24
+      - run: node recoger-datos.mjs probar
+
+  actualizar:
+    if: github.event_name == 'schedule' || inputs.tarea == 'actualizar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120   # lo normal es entre 30 minutos y una hora; si se atasca, se corta
+    permissions:
+      contents: write      # para guardar los datos nuevos en el proyecto
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # Si algo va mal, el programa termina con error, los pasos siguientes no se hacen y la web queda como estaba.
+      - name: Recoger los datos de Steam
+        run: node recoger-datos.mjs
+      - name: Guardar los datos nuevos
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/datos guardado/fichas.json
+          # Si no ha cambiado nada, no hay nada que guardar
+          git diff --cached --quiet && exit 0
+          git commit -m "Datos de Steam del $(date +%d-%m-%Y)"
+          # Por si alguien ha cambiado algo mientras tanto
+          git pull --rebase
+          git push
+
+  # Publica la web. Está APAGADO hasta crear en el proyecto una variable PUBLICAR con el valor "si"
+  # (Settings > Secrets and variables > Actions > Variables).
+  publicar:
+    needs: actualizar
+    # Se publica si se acaba de actualizar bien, o si se ha pedido solo publicar.
+    if: >-
+      !cancelled() && vars.PUBLICAR == 'si' &&
+      (needs.actualizar.result == 'success' || (github.event_name == 'workflow_dispatch' && inputs.tarea == 'publicar'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write         # permisos que pide GitHub Pages, su servicio para alojar webs
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publicacion.outputs.page_url }}
+    steps:
+      # Pedimos la rama y no la versión del principio, para llevarnos los datos que se acaban de guardar.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
+      # Sin datos, la web saldría vacía: mejor pararse aquí.
+      - run: test -s web/datos/indice.json
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: web
+      - id: publicacion
+        uses: actions/deploy-pages@v4

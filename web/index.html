@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <!-- Hace que la web se adapte al ancho del móvil -->
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>¿Me sirve mi gráfica? Merece Jugar</title>
+  <meta name="description" content="Comprueba si tu tarjeta gráfica te sirve para un juego, según opiniones de jugadores que tienen la misma.">
+  <!-- Las dos tipografías: Anybody (títulos anchos) y Figtree (textos) -->
+  <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..150,500..900&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <!-- Solo se ve al navegar con el teclado: evita pasar por todos los enlaces -->
+  <a class="saltar" href="#misjuegos" data-ir="misjuegos">Saltar a la lista de juegos</a>
+
+  <!-- Barra de accesos directos: aparece arriba al salir de la portada.
+       data-ir dice a qué sección lleva. En el móvil se usan los nombres cortos. -->
+  <nav id="atajos" aria-label="Secciones de la página">
+    <a id="eleccion" href="#inicio" data-ir="inicio"></a>
+    <div>
+      <a href="#inicio" data-ir="inicio">Respuesta</a>
+      <a href="#comparar" data-ir="comparar"><span class="largo">Otras gráficas</span><span class="corto">Gráficas</span></a>
+      <a href="#misjuegos" data-ir="misjuegos"><span class="largo">Tus juegos</span><span class="corto">Juegos</span></a>
+      <a href="#metodo" data-ir="metodo"><span class="largo">Cómo se calcula</span><span class="corto">Cálculo</span></a>
+    </div>
+  </nav>
+
+  <main>
+    <!-- PORTADA: la pregunta del foro. Los dos huecos son botones que abren el buscador. -->
+    <section class="portada" id="inicio" aria-label="Tu pregunta">
+      <img id="fondo" alt="">
+      <a class="marca" href="#/">merece jugar</a>
+      <div class="dentro">
+        <h1 id="pregunta">
+          ¿Me sirve una
+          <button type="button" class="elegir" id="grafica" aria-haspopup="dialog"></button>
+          para
+          <span class="junto"><button type="button" class="elegir" id="juego" aria-haspopup="dialog"></button>?</span>
+        </h1>
+        <p class="pista-elegir">Pulsa los nombres para buscar otros.</p>
+        <!-- La respuesta cambia sola; aria-live hace que los lectores de pantalla la lean -->
+        <div id="respuesta" aria-live="polite"><p>Cargando opiniones…</p></div>
+        <!-- Qué hay más abajo, y un botón para llevarse la respuesta a un foro -->
+        <div class="acciones" id="acciones" hidden>
+          <a href="#comparar" data-ir="comparar" id="ir-comparar"></a>
+          <a href="#misjuegos" data-ir="misjuegos" id="ir-juegos"></a>
+          <button type="button" id="copiar" aria-live="polite">Copiar enlace</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- El mismo juego con las demás gráficas -->
+    <section class="bloque" id="comparar"></section>
+
+    <!-- Qué más se puede jugar con la gráfica elegida -->
+    <section class="bloque" id="misjuegos"></section>
+
+    <!-- De dónde salen los datos y qué no pueden decir -->
+    <section class="bloque" id="metodo">
+      <h2>De dónde sale la respuesta</h2>
+      <div class="columnas">
+        <p><strong>De jugadores con tu misma gráfica.</strong> Steam permite añadir el equipo a las opiniones. Leemos las más recientes en español y en inglés, normalmente hasta 100, y contamos cuántas mencionan tirones, cierres o mala optimización.</p>
+        <p><strong>Y de los requisitos oficiales.</strong> Quien tiene una gráfica muy floja no suele comprar el juego, así que tampoco se queja. Por eso, si la tuya está por debajo del mínimo, te lo decimos aunque haya pocas quejas.</p>
+        <p><strong>No es una prueba de velocidad.</strong> El recuento es automático y puede equivocarse. También influyen el procesador, la memoria y la calidad que elijas. Las gráficas de portátil van aparte, con «portátil» en el nombre, porque rinden menos que las de sobremesa.</p>
+      </div>
+    </section>
+  </main>
+  <!-- BUSCADOR: una ventana que sirve para las gráficas y para los juegos. La rellena app.js -->
+  <dialog id="buscador" aria-labelledby="buscador-titulo">
+    <div class="buscador-cabeza">
+      <h2 id="buscador-titulo"></h2>
+      <button type="button" id="cerrar">Cerrar</button>
+      <input type="search" id="busqueda" aria-labelledby="buscador-titulo" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+    </div>
+    <div id="resultados"></div>
+    <!-- Solo se enseña al elegir gráfica -->
+    <p id="buscador-ayuda">¿No sabes cuál tienes? En Windows, pulsa Ctrl + Mayús + Esc, entra en Rendimiento y busca GPU: ahí sale su nombre.</p>
+  </dialog>
+  <footer>
+    <p>Maqueta con datos del <span id="fecha">último recuento</span>. Opiniones, requisitos e imágenes obtenidos de Steam, tal cual y sin garantía. Esta web no tiene relación con Valve.</p>
+  </footer>
+  <script src="app.js" defer></script>
+</body>
+</html>

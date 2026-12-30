@@ -1,0 +1,299 @@
+/* Colores y medidas que se repiten. Cambiarlos aquí los cambia en toda la web. */
+:root {
+  --tinta: #17122e;   /* texto y fondos oscuros */
+  --suave: #5d5775;   /* texto secundario */
+  --bruma: #f0eef8;   /* fondo claro de las secciones alternas */
+  --cobalto: #3a2be0; /* color de la marca: solo para lo que se puede pulsar o está elegido */
+  --apagado: #aaa3da; /* barras que no son la elegida */
+  --bien: #00704c;    /* respuesta buena */
+  --regular: #8f5200; /* respuesta con dudas */
+  --mal: #b3202c;     /* respuesta mala */
+  --duda: #5d5775;    /* no hay datos */
+  /* Margen lateral, igual en toda la página: el contenido nunca pasa de 1120 y queda centrado */
+  --lado: max(5vw, 20px, (100% - 1120px) / 2);
+  --barra: 52px;      /* alto de la barra de accesos directos */
+
+  /* Los siete tamaños de letra de la web: (en móvil, según la pantalla, en ordenador) */
+  --t-pregunta: clamp(32px, 5vw, 76px);
+  --t-respuesta: clamp(30px, 3.4vw, 48px);
+  --t-seccion: clamp(26px, 3vw, 40px);
+  --t-grupo: clamp(22px, 2vw, 28px);
+  --t-senal: clamp(20px, 1.6vw, 22px);
+  --t-texto: 18px;
+  --t-detalle: 15px;
+}
+@media (max-width: 700px) { :root { --t-texto: 17px; --t-detalle: 14px; } }
+
+/* Ajustes básicos */
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: #fff; color: var(--tinta); font: var(--t-texto)/1.55 Figtree, system-ui, sans-serif; overflow-x: clip; }
+h1, h2, h3, p { margin: 0; }
+a { color: inherit; }
+/* Contorno visible para quien navega con el teclado */
+:focus-visible { outline: 3px solid #8f84ff; outline-offset: 4px; }
+[tabindex="-1"]:focus { outline: none; } /* las secciones reciben el foco, pero no son botones */
+
+/* Enlace para saltar a la lista: fuera de la vista hasta que se llega a él con el teclado */
+.saltar { position: fixed; z-index: 20; top: 8px; left: 8px; padding: 12px 16px; border-radius: 8px; background: #fff; color: var(--cobalto); font-weight: 700; transform: translateY(-200%); }
+.saltar:focus { transform: none; }
+
+/* ---------- Barra de accesos directos ---------- */
+#atajos { position: fixed; z-index: 10; inset: 0 0 auto; height: var(--barra); display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-inline: var(--lado); background: #fff; border-bottom: 1px solid #cbc5e0; font-size: var(--t-detalle); font-weight: 600; visibility: hidden; transform: translateY(-100%); }
+#atajos.visible { visibility: visible; transform: none; }
+#atajos a { display: flex; align-items: center; height: 100%; text-decoration: none; white-space: nowrap; }
+#atajos div { display: flex; height: 100%; gap: 28px; flex: none; }
+#atajos div a { border-block: 3px solid transparent; }
+#atajos a:hover { color: var(--cobalto); }
+#atajos [aria-current] { color: var(--cobalto); border-bottom-color: var(--cobalto); } /* la sección en la que estamos */
+#eleccion { display: block !important; height: auto !important; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
+.corto { display: none; }
+#comparar, #misjuegos, #metodo, .grupo { scroll-margin-top: calc(var(--barra) - 2px); } /* al saltar, la barra no tapa el principio */
+
+/* Títulos con la letra ancha */
+h1, h2, .marca {
+  font-family: Anybody, Figtree, sans-serif; font-stretch: 125%; font-weight: 800; line-height: 1.04; text-wrap: balance;
+}
+h2 { font-stretch: 105%; } /* más estrecha en las secciones: la ancha queda para la pregunta */
+
+/* ---------- Portada ---------- */
+.portada { position: relative; min-height: 100svh; display: flex; align-items: flex-end; background: var(--tinta); color: #fff; overflow: hidden; }
+#fondo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+/* Velo oscuro sobre la imagen para que el texto se lea siempre */
+/* (arriba deja ver más la foto, pero lo justo para que el nombre de la web se lea también sobre las claras) */
+.portada::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(23 18 46 / .97) 25%, rgb(23 18 46 / .78) 62%, rgb(23 18 46 / .5)); }
+.marca { position: absolute; z-index: 2; top: 18px; left: var(--lado); padding: 12px 0; font-size: var(--t-senal); text-decoration: none; }
+.dentro { position: relative; z-index: 1; width: 100%; padding: 96px max(5vw, 20px) clamp(24px, 4vh, 44px) var(--lado); }
+/* Interlineado amplio: el subrayado de una línea no debe tocar las letras de la siguiente */
+#pregunta { font-size: var(--t-pregunta); max-width: 21ch; line-height: 1.34; }
+
+/* Los dos nombres son botones, pero parecen parte de la frase: sin caja y con subrayado */
+.elegir {
+  min-height: 44px;
+  font: inherit; color: inherit; max-width: 100%; padding: 0 .75em 0 0; border: 0; border-bottom: 3px solid #b9b1ff; border-radius: 0;
+  cursor: pointer; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom;
+  /* Flechita dibujada con dos degradados */
+  background: linear-gradient(45deg, transparent 50%, #b9b1ff 50%) right .24em top 58% / .2em .2em no-repeat,
+              linear-gradient(-45deg, transparent 50%, #b9b1ff 50%) right .06em top 58% / .2em .2em no-repeat;
+}
+#juego { margin-right: .14em; } /* separa el nombre del signo de interrogación */
+.junto { white-space: nowrap; } /* el "?" no se queda solo en otra línea */
+.elegir:hover { border-color: #fff; }
+.pista-elegir { margin-top: 12px; color: #cfc9e8; font-size: var(--t-detalle); }
+
+/* ---------- Respuesta ---------- */
+#respuesta { margin-top: clamp(16px, 2.6vh, 28px); }
+/* La respuesta, bien grande: es lo que se viene a buscar. Debajo, el matiz. */
+.conclusion { font-size: var(--t-respuesta); font-weight: 700; line-height: 1.12; letter-spacing: -.01em; text-wrap: balance; }
+.matiz { margin-top: 6px; font-size: var(--t-senal); line-height: 1.35; text-wrap: balance; }
+
+/* Las dos señales, una al lado de la otra */
+.senales { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px clamp(24px, 5vw, 72px); max-width: 1080px; margin: clamp(18px, 2.8vh, 30px) 0 0; padding: 0; list-style: none; }
+.senales li { display: flex; gap: 18px; align-items: flex-start; }
+.senales h2 { font: 700 var(--t-senal)/1.25 Figtree, sans-serif; }
+.senales p { margin-top: 5px; }
+.senales .pide { color: #cfc9e8; font-size: var(--t-detalle); }
+
+/* Círculo de color con símbolo. Cada estado cambia color Y símbolo, nunca solo el color. */
+.circulo { display: inline-grid; place-items: center; flex: none; width: 1.9em; height: 1.9em; border-radius: 50%; color: #fff; font: 700 14px/1 Figtree, sans-serif; }
+.bien { background: var(--bien); }
+.regular { background: var(--regular); }
+.mal { background: var(--mal); }
+.duda { background: var(--duda); }
+/* En la portada, que es oscura: más grandes, colores vivos y símbolo oscuro para que destaquen */
+.senales .circulo { font-size: 30px; color: var(--tinta); }
+.senales .bien { background: #3ddc97; }
+.senales .regular { background: #ffb84d; }
+.senales .mal { background: #ff7a7a; }
+.senales .duda { background: #cfc9e8; }
+
+/* Accesos de la portada y botón de copiar */
+.acciones { display: flex; flex-wrap: wrap; gap: 10px 12px; margin-top: clamp(18px, 2.8vh, 30px); }
+.acciones[hidden] { display: none; }
+.acciones a, .acciones button { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; border: 1px solid #b9b1ff; border-radius: 10px; background: rgb(23 18 46 / .5); color: #fff; font: 600 var(--t-detalle)/1.25 Figtree, sans-serif; text-decoration: none; cursor: pointer; }
+.acciones button { border-color: transparent; background: none; text-decoration: underline; text-underline-offset: 4px; }
+.acciones a:hover, .acciones button:hover { background: #fff; color: var(--cobalto); }
+
+/* ---------- Secciones ---------- */
+.bloque { padding: clamp(52px, 7vw, 96px) var(--lado); }
+.bloque > * { max-width: 1120px; margin-inline: auto; }
+.bloque h2 { font-size: var(--t-seccion); }
+.bajada { margin-top: 12px; color: var(--suave); }
+.bajada, .bloque h2 { text-align: left; }
+/* Enlaces a otras webs: en cobalto y con alto suficiente para el dedo */
+.fuera { display: inline-flex; align-items: center; min-height: 44px; color: var(--cobalto); font-weight: 600; }
+.bloque + .bloque { border-top: 2px solid #cbc5e0; } /* línea entre una sección y la siguiente */
+
+/* Gráfico de barras: una fila por gráfica */
+.barras { list-style: none; padding: 0; margin-top: 30px; }
+.barras a { display: grid; grid-template-columns: 160px minmax(0, 1fr) 190px; gap: 18px; align-items: center; min-height: 48px; padding: 4px 12px; border-radius: 8px; text-decoration: none; }
+.barras a:hover { background: var(--bruma); }
+.barras a[aria-current] { font-weight: 700; background: var(--bruma); }
+.pista { display: flex; align-items: center; gap: 10px; border-left: 1px solid #c9c4dc; min-height: 26px; }
+.barra { height: 16px; border-radius: 0 4px 4px 0; background: var(--apagado); }
+[aria-current] .barra { background: var(--cobalto); }
+.nota { color: var(--suave); font-size: var(--t-detalle); font-weight: 500; }
+.detalle { text-align: right; }
+.valor { white-space: nowrap; } /* que "42 %" no se parta en dos líneas */
+
+/* Botón para desplegar lo que no cabe de entrada */
+.mas { display: flex; align-items: center; justify-content: center; min-height: 48px; margin: 24px auto 0; padding: 10px 24px; border: 1px solid var(--cobalto); border-radius: 10px; background: #fff; color: var(--cobalto); font: 600 var(--t-detalle)/1.25 Figtree, sans-serif; cursor: pointer; }
+.mas:hover { background: var(--cobalto); color: #fff; }
+
+/* ---------- Buscador ---------- */
+#buscador { width: min(600px, calc(100vw - 32px)); height: min(680px, calc(100dvh - 64px)); padding: 0; border: 0; border-radius: 14px; background: #fff; color: var(--tinta); overflow: hidden; }
+#buscador[open] { display: flex; flex-direction: column; }
+#buscador::backdrop { background: rgb(23 18 46 / .7); }
+.buscador-cabeza { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; padding: 18px 20px 14px; border-bottom: 1px solid #cbc5e0; }
+.buscador-cabeza h2 { font-size: var(--t-grupo); }
+#cerrar { min-height: 44px; padding: 0 10px; border: 0; background: none; color: var(--cobalto); font: 600 var(--t-detalle) Figtree, sans-serif; cursor: pointer; }
+#cerrar:hover { text-decoration: underline; }
+#busqueda { grid-column: 1 / -1; width: 100%; height: 50px; padding: 0 14px; border: 2px solid var(--suave); border-radius: 10px; background: #fff; color: inherit; font: 500 var(--t-texto) Figtree, sans-serif; }
+#busqueda:focus { border-color: var(--cobalto); outline: none; }
+/* Solo se mueve la lista: la caja para escribir se queda siempre a la vista */
+#resultados { position: relative; flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 8px 12px 16px; }
+#resultados h3 { padding: 16px 10px 6px; color: var(--suave); font-size: var(--t-detalle); font-weight: 600; }
+#resultados ul { margin: 0; padding: 0; list-style: none; }
+#resultados a { display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 6px 10px; border-radius: 8px; line-height: 1.25; text-decoration: none; }
+#resultados a:hover, #resultados a:focus-visible, .filtrado > ul:first-of-type li:first-child a { background: var(--bruma); }
+#resultados a:focus-visible { outline-offset: -3px; }
+#resultados a[aria-current] { color: var(--cobalto); font-weight: 700; }
+#resultados img { flex: none; width: 77px; height: 36px; border-radius: 5px; object-fit: cover; background: #d9d5ea; }
+#resultados p { padding: 20px 10px; color: var(--suave); }
+#buscador-ayuda { padding: 14px 22px; border-top: 1px solid #cbc5e0; background: var(--bruma); color: #4a4562; font-size: var(--t-detalle); line-height: 1.4; }
+
+/* Juegos agrupados por respuesta */
+/* Aquí el margen lateral lo pone cada parte por dentro, para que su fondo llegue de lado a lado */
+#misjuegos { padding: 0; }
+#misjuegos > * { max-width: none; padding-inline: var(--lado); }
+.entrada { padding-block: clamp(40px, 5vw, 72px); } /* el mismo hueco arriba y abajo: el texto queda centrado en la caja */
+/* Botones que llevan a cada grupo, con su mismo color y el número de juegos */
+.saltos { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.saltos a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 16px; border: 1px solid var(--linea); border-radius: 10px; background: var(--tono); font-size: var(--t-detalle); font-weight: 600; text-decoration: none; }
+.saltos a:hover { border-color: var(--cobalto); color: var(--cobalto); }
+.saltos b { font-size: var(--t-senal); line-height: 1; }
+/* Un fondo suave para cada grupo. El título dice lo mismo con palabras, por si no se distingue el color. */
+/* --tono es el fondo y --linea, el mismo color más intenso para los bordes */
+.grupo { background: var(--tono); border-top: 2px solid var(--linea); padding-bottom: clamp(44px, 5vw, 72px); }
+.grupo-sirve { --tono: #dcf2e6; --linea: #7fc6a4; } /* verde */
+.grupo-juego { --tono: #fdecce; --linea: #e0b365; } /* ámbar */
+.grupo-justo { --tono: #dfeaf7; --linea: #93b5da; } /* azul claro */
+.grupo-no { --tono: #fbdedd; --linea: #e39c9a; }    /* rojizo */
+/* El título se queda pegado arriba mientras se baja por su grupo; el del grupo siguiente lo empuja.
+   Ocupa todo el ancho, con el mismo fondo, para tapar los juegos que pasan por debajo. */
+.grupo h3 {
+  position: sticky; top: calc(var(--barra) - 1px); z-index: 4; /* justo debajo de la barra de accesos */ padding: 20px 0 12px;
+  background: var(--tono); box-shadow: 0 0 0 100vmax var(--tono); clip-path: inset(0 -100vmax); /* alarga el fondo solo hacia los lados */
+  font-size: var(--t-grupo); font-weight: 700; line-height: 1.2;
+}
+.cuantos { margin-left: .4em; color: var(--suave); font-size: var(--t-detalle); font-weight: 600; white-space: nowrap; }
+.frase { color: #4a4562; }
+.grupo .fichas { margin-top: 22px; }
+.grupo .senal, .grupo .cuantos { color: #4a4562; } /* algo más oscuro: se lee mejor sobre los fondos de color */
+.fichas a { scroll-margin-top: 150px; } /* al moverse con el teclado, el título fijo no tapa el juego */
+/* Los dos círculos pequeños de cada juego */
+.pareja { position: relative; display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 12px; }
+.senal { position: relative; display: inline-flex; align-items: center; gap: 6px; color: var(--suave); font-size: var(--t-detalle); font-weight: 600; }
+.pareja .circulo, .leyenda .circulo { width: 24px; height: 24px; }
+
+/* Explicación: está escondida y sale encima al dejar el ratón */
+.pareja .senal { position: static; } /* para que el globo se alinee con la ficha y no se salga */
+.ayuda { position: absolute; z-index: 5; /* por encima del título fijo, que tiene un 4 */ left: 0; bottom: calc(100% + 8px); width: max-content; max-width: 100%; min-width: min(100%, 200px); padding: 10px 12px; border-radius: 8px; background: var(--tinta); color: #fff; font-size: var(--t-detalle); font-weight: 500; line-height: 1.4; visibility: hidden; opacity: 0; transition: opacity .12s; pointer-events: none; }
+@media (hover: hover) { .senal:hover .ayuda { visibility: visible; opacity: 1; } }
+
+/* Leyenda, justo encima de los juegos */
+.leyenda { display: grid; gap: 14px; margin: 24px auto 0; padding: 18px 20px; border-radius: 10px; background: var(--bruma); font-size: var(--t-detalle); }
+.leyenda > div { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 8px 20px; align-items: center; }
+.leyenda dt { color: var(--suave); }
+.leyenda dt b { color: var(--tinta); }
+.leyenda dd { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 16px; }
+.leyenda dd span:not(.circulo, .circulo span) { display: flex; align-items: center; gap: 8px; line-height: 1.25; }
+.fichas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 22px 18px; margin-top: 16px; }
+/* Tarjeta de cada juego: caja blanca con borde fino y esquinas redondeadas.
+   Las de una misma fila miden lo mismo aunque un nombre ocupe dos líneas. */
+.fichas a { display: block; padding-bottom: 14px; border: 1px solid var(--linea); border-radius: 12px; background: #fff; text-decoration: none; transition: border-color .15s, box-shadow .15s; }
+.fichas a:hover { border-color: var(--tinta); box-shadow: 0 0 0 1px var(--tinta); } /* el borde se marca al pasar el ratón */
+.fichas a > :not(.marco) { margin-inline: 14px; } /* el texto no se pega a los bordes; la imagen sí llega a ellos */
+.fichas img { display: block; width: 100%; aspect-ratio: 460 / 215; object-fit: cover; background: #d9d5ea; }
+.marco { display: block; overflow: hidden; border-radius: 11px 11px 0 0; }
+.fichas b { display: block; margin-top: 8px; line-height: 1.3; }
+.fichas a:hover b { text-decoration: underline; }
+
+.columnas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 26px 40px; margin-top: 24px; }
+footer { background: var(--tinta); color: #cfc9e8; padding: 30px var(--lado); font-size: var(--t-detalle); }
+footer p { max-width: 80ch; }
+
+/* ---------- Móvil ---------- */
+@media (max-width: 700px) {
+  /* El buscador ocupa toda la pantalla, para que quepa con el teclado abierto */
+  #buscador { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; border-radius: 0; }
+  .senales { grid-template-columns: 1fr; }
+  .senales li { gap: 14px; }
+  .senales .circulo { font-size: 23px; }
+  .barras a { grid-template-columns: 112px minmax(0, 1fr); gap: 12px; padding: 4px 6px; }
+  .detalle { display: none; } /* el detalle no cabe; sigue al pulsar la fila */
+  .fichas { grid-template-columns: 1fr 1fr; }
+  .fichas { gap: 14px 12px; }
+  .fichas a > :not(.marco) { margin-inline: 9px; }
+  .pareja { gap: 6px 8px; }
+  .pareja .circulo { width: 20px; height: 20px; font-size: 12px; }
+  .senal { gap: 6px; }
+  /* Barra de accesos: solo las secciones, con nombres cortos y a todo el ancho */
+  #eleccion, .largo { display: none !important; }
+  .corto { display: inline; }
+  #atajos div { flex: 1; justify-content: space-between; gap: 8px; }
+  #atajos div a { padding-inline: 4px; }
+  .dentro { padding-top: 76px; } /* portada más corta, para que los accesos queden cerca */
+  .senales { gap: 16px; }
+  .acciones { gap: 8px; }
+  .acciones a, .acciones button { flex: 1 1 100%; justify-content: center; }
+}
+
+@media (max-width: 1000px) {
+  .leyenda > div { grid-template-columns: 1fr; }
+  .leyenda dd { grid-template-columns: 1fr 1fr; }
+}
+
+/* Leyenda o truco del ratón: nunca los dos a la vez.
+   En PC (pantalla ancha y con ratón) basta la explicación que sale al pasar por encima.
+   En móvil y tablet, aunque la tablet sea ancha, no hay ratón y se muestra la leyenda. */
+.truco { display: none; }
+@media (hover: hover) and (min-width: 1001px) {
+  .leyenda { display: none; }
+  .truco { display: block; }
+  .senal { cursor: help; } /* el puntero cambia a un signo de interrogación */
+}
+
+/* ---------- Movimiento ----------
+   Todo va dentro de esta condición: quien tenga las animaciones desactivadas en su equipo no ve ninguna. */
+.portada { background-position: 50% 20%; background-size: cover; } /* la imagen anterior, igual colocada que la nueva */
+@media (prefers-reduced-motion: no-preference) {
+  /* El buscador aparece con suavidad */
+  #buscador[open] { animation: subir .2s ease-out; }
+
+  /* Portada: la imagen nueva aparece sobre la anterior y se asienta despacio */
+  #fondo.aparece { animation: asentar 1.4s cubic-bezier(.2, .7, .2, 1) backwards; }
+  @keyframes asentar { from { opacity: 0; transform: scale(1.07); } }
+
+  /* Respuesta: primero la frase y luego los dos círculos, uno detrás de otro */
+  .conclusion { animation: subir .45s ease-out backwards; }
+  .senales .circulo { animation: brotar .5s cubic-bezier(.3, 1.6, .5, 1) .2s backwards; }
+  .senales li:last-child .circulo { animation-delay: .38s; }
+  @keyframes subir { from { opacity: 0; transform: translateY(12px); } }
+  @keyframes brotar { from { opacity: 0; transform: scale(.3); } }
+
+  /* Barras: crecen desde cero al llegar a ellas, cada fila un poco después que la anterior */
+  .barras.espera .barra { clip-path: inset(0 100% 0 0); }
+  .barras.entra .barra { animation: crecer .8s cubic-bezier(.2, .7, .2, 1) backwards; animation-delay: calc(var(--fila) * 45ms); }
+  @keyframes crecer { from { clip-path: inset(0 100% 0 0); } }
+
+  /* Tarjetas: aparecen en cascada, de izquierda a derecha, solo en la primera consulta */
+  .fichas a.espera { opacity: 0; }
+  .fichas a.entra { animation: subir .38s ease-out backwards; animation-delay: calc(min(var(--turno), 5) * 40ms); } /* como mucho, algo más de medio segundo en total */
+
+  #atajos { transition: transform .25s ease-out, visibility .25s; } /* la barra baja al aparecer */
+
+  /* Al pasar el ratón, la portada se acerca un poco dentro de su marco.
+     No movemos la tarjeta entera: el título fijo taparía entonces la explicación de los círculos. */
+  .fichas img { transition: transform .4s cubic-bezier(.2, .7, .2, 1); }
+  .fichas a:hover img { transform: scale(1.06); }
+}

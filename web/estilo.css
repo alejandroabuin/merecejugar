@@ -1,14 +1,25 @@
 /* Colores y medidas que se repiten. Cambiarlos aquí los cambia en toda la web. */
 :root {
-  --tinta: #17122e;   /* texto y fondos oscuros */
+  color-scheme: light; /* las barras de desplazamiento y las cajas de texto del navegador, también en claro */
+  --fondo: #fff;      /* fondo de la página */
+  --superficie: #fff; /* lo que va por encima: barra de accesos, ventanas y botones */
+  --tinta: #17122e;   /* texto */
+  --noche: #17122e;   /* portada y pie: oscuros en los dos modos */
   --suave: #5d5775;   /* texto secundario */
-  --bruma: #f0eef8;   /* fondo claro de las secciones alternas */
+  --medio: #4a4562;   /* texto secundario sobre fondos de color: algo más marcado */
+  --bruma: #f0eef8;   /* fondo de lo elegido y de los avisos */
+  --borde: #cbc5e0;   /* líneas de separación */
+  --hueco: #d9d5ea;   /* lo que se ve mientras llega una imagen */
   --cobalto: #3a2be0; /* color de la marca: solo para lo que se puede pulsar o está elegido */
-  --apagado: #aaa3da; /* barras que no son la elegida */
+  --apagado: #8f86c9; /* barras que no son la elegida */
+  --foco: #6c5ff5;    /* contorno de lo que está seleccionado con el teclado */
   --bien: #00704c;    /* respuesta buena */
   --regular: #8f5200; /* respuesta con dudas */
   --mal: #b3202c;     /* respuesta mala */
   --duda: #5d5775;    /* no hay datos */
+  --simbolo: #fff;    /* símbolo dentro de los círculos y texto sobre el color de la marca */
+  --globo: #17122e;   /* fondo de las explicaciones que salen con el ratón */
+  --globo-texto: #fff;
   /* Margen lateral, igual en toda la página: el contenido nunca pasa de 1120 y queda centrado */
   --lado: max(5vw, 20px, (100% - 1120px) / 2);
   --barra: 52px;      /* alto de la barra de accesos directos */
@@ -22,23 +33,47 @@
   --t-texto: 18px;
   --t-detalle: 15px;
 }
+/* MODO OSCURO: los mismos nombres con otros colores. Parte del violeta de la portada, no del negro puro,
+   para que siga pareciendo la misma web. Cuanto más arriba está algo, más claro es. */
+[data-tema="oscuro"] {
+  color-scheme: dark;
+  --fondo: #120e24;
+  --superficie: #1e1839;
+  --tinta: #f1eefb;
+  --suave: #b4aed0;
+  --medio: #cbc5e2;
+  --bruma: #2a2349;
+  --borde: #433a69;
+  --hueco: #2d2650;
+  --cobalto: #b0a8ff; /* el de siempre no se leería sobre oscuro */
+  --apagado: #7469ab;
+  --foco: #8f84ff;
+  --bien: #3ddc97;    /* los mismos colores vivos que ya usa la portada */
+  --regular: #ffb84d;
+  --mal: #ff7a7a;
+  --duda: #cfc9e8;
+  --simbolo: #17122e;
+  --globo: #f1eefb;
+  --globo-texto: #17122e;
+}
 @media (max-width: 700px) { :root { --t-texto: 17px; --t-detalle: 14px; } }
 
 /* Ajustes básicos */
 * { box-sizing: border-box; min-width: 0; }
-body { margin: 0; background: #fff; color: var(--tinta); font: var(--t-texto)/1.55 Figtree, system-ui, sans-serif; overflow-x: clip; }
+body { margin: 0; background: var(--fondo); color: var(--tinta); font: var(--t-texto)/1.55 Figtree, system-ui, sans-serif; overflow-x: clip; }
 h1, h2, h3, p { margin: 0; }
 a { color: inherit; }
 /* Contorno visible para quien navega con el teclado */
-:focus-visible { outline: 3px solid #8f84ff; outline-offset: 4px; }
+:focus-visible { outline: 3px solid var(--foco); outline-offset: 4px; }
+.portada { --foco: #8f84ff; } /* la portada siempre es oscura: contorno más claro */
 [tabindex="-1"]:focus { outline: none; } /* las secciones reciben el foco, pero no son botones */
 
 /* Enlace para saltar a la lista: fuera de la vista hasta que se llega a él con el teclado */
-.saltar { position: fixed; z-index: 20; top: 8px; left: 8px; padding: 12px 16px; border-radius: 8px; background: #fff; color: var(--cobalto); font-weight: 700; transform: translateY(-200%); }
+.saltar { position: fixed; z-index: 20; top: 8px; left: 8px; padding: 12px 16px; border-radius: 8px; background: var(--superficie); color: var(--cobalto); font-weight: 700; transform: translateY(-200%); }
 .saltar:focus { transform: none; }
 
 /* ---------- Barra de accesos directos ---------- */
-#atajos { position: fixed; z-index: 10; inset: 0 0 auto; height: var(--barra); display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-inline: var(--lado); background: #fff; border-bottom: 1px solid #cbc5e0; font-size: var(--t-detalle); font-weight: 600; visibility: hidden; transform: translateY(-100%); }
+#atajos { position: fixed; z-index: 10; inset: 0 0 auto; height: var(--barra); display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-inline: var(--lado); background: var(--superficie); border-bottom: 1px solid var(--borde); font-size: var(--t-detalle); font-weight: 600; visibility: hidden; transform: translateY(-100%); }
 #atajos.visible { visibility: visible; transform: none; }
 #atajos a { display: flex; align-items: center; height: 100%; text-decoration: none; white-space: nowrap; }
 #atajos div { display: flex; height: 100%; gap: 28px; flex: none; }
@@ -49,6 +84,17 @@ a { color: inherit; }
 .corto { display: none; }
 #comparar, #misjuegos, #metodo, .grupo { scroll-margin-top: calc(var(--barra) - 2px); } /* al saltar, la barra no tapa el principio */
 
+/* ---------- Botón de modo claro u oscuro ----------
+   Hay dos iguales, en el mismo sitio: uno en la portada y otro en la barra que sale al bajar. */
+.tema { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; height: 44px; flex: none; padding: 0 10px; border: 0; border-radius: 10px; background: none; color: inherit; font: 600 var(--t-detalle)/1 Figtree, sans-serif; cursor: pointer; }
+.tema svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.portada .tema { position: absolute; z-index: 2; top: 18px; right: var(--lado); margin-right: -10px; } /* el dibujo queda alineado con el margen */
+.portada .tema:hover { background: rgb(255 255 255 / .16); }
+#atajos .tema { margin: 0 -10px 0 -6px; }
+#atajos div { margin-left: auto; } /* las secciones van a la derecha, junto al botón */
+@media (max-width: 370px) { .tema.con-texto { gap: 0; font-size: 0; } } /* en móviles muy estrechos, solo el dibujo */
+#atajos .tema:hover { color: var(--cobalto); background: var(--bruma); }
+
 /* Títulos con la letra ancha */
 h1, h2, .marca {
   font-family: Anybody, Figtree, sans-serif; font-stretch: 125%; font-weight: 800; line-height: 1.04; text-wrap: balance;
@@ -56,7 +102,7 @@ h1, h2, .marca {
 h2 { font-stretch: 105%; } /* más estrecha en las secciones: la ancha queda para la pregunta */
 
 /* ---------- Portada ---------- */
-.portada { position: relative; min-height: 100svh; display: flex; align-items: flex-end; background: var(--tinta); color: #fff; overflow: hidden; }
+.portada { position: relative; min-height: 100svh; display: flex; align-items: flex-end; background: var(--noche); color: #fff; overflow: hidden; }
 #fondo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
 /* Velo oscuro sobre la imagen para que el texto se lea siempre */
 /* (arriba deja ver más la foto, pero lo justo para que el nombre de la web se lea también sobre las claras) */
@@ -94,13 +140,13 @@ h2 { font-stretch: 105%; } /* más estrecha en las secciones: la ancha queda par
 .senales .pide { color: #cfc9e8; font-size: var(--t-detalle); }
 
 /* Círculo de color con símbolo. Cada estado cambia color Y símbolo, nunca solo el color. */
-.circulo { display: inline-grid; place-items: center; flex: none; width: 1.9em; height: 1.9em; border-radius: 50%; color: #fff; font: 700 14px/1 Figtree, sans-serif; }
+.circulo { display: inline-grid; place-items: center; flex: none; width: 1.9em; height: 1.9em; border-radius: 50%; color: var(--simbolo); font: 700 14px/1 Figtree, sans-serif; }
 .bien { background: var(--bien); }
 .regular { background: var(--regular); }
 .mal { background: var(--mal); }
 .duda { background: var(--duda); }
 /* En la portada, que es oscura: más grandes, colores vivos y símbolo oscuro para que destaquen */
-.senales .circulo { font-size: 30px; color: var(--tinta); }
+.senales .circulo { font-size: 30px; color: var(--noche); }
 .senales .bien { background: #3ddc97; }
 .senales .regular { background: #ffb84d; }
 .senales .mal { background: #ff7a7a; }
@@ -111,7 +157,7 @@ h2 { font-stretch: 105%; } /* más estrecha en las secciones: la ancha queda par
 .acciones[hidden] { display: none; }
 .acciones a, .acciones button { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; border: 1px solid #b9b1ff; border-radius: 10px; background: rgb(23 18 46 / .5); color: #fff; font: 600 var(--t-detalle)/1.25 Figtree, sans-serif; text-decoration: none; cursor: pointer; }
 .acciones button { border-color: transparent; background: none; text-decoration: underline; text-underline-offset: 4px; }
-.acciones a:hover, .acciones button:hover { background: #fff; color: var(--cobalto); }
+.acciones a:hover, .acciones button:hover { background: #fff; color: #3a2be0; }
 
 /* ---------- Secciones ---------- */
 .bloque { padding: clamp(52px, 7vw, 96px) var(--lado); }
@@ -121,14 +167,14 @@ h2 { font-stretch: 105%; } /* más estrecha en las secciones: la ancha queda par
 .bajada, .bloque h2 { text-align: left; }
 /* Enlaces a otras webs: en cobalto y con alto suficiente para el dedo */
 .fuera { display: inline-flex; align-items: center; min-height: 44px; color: var(--cobalto); font-weight: 600; }
-.bloque + .bloque { border-top: 2px solid #cbc5e0; } /* línea entre una sección y la siguiente */
+.bloque + .bloque { border-top: 2px solid var(--borde); } /* línea entre una sección y la siguiente */
 
 /* Gráfico de barras: una fila por gráfica */
 .barras { list-style: none; padding: 0; margin-top: 30px; }
 .barras a { display: grid; grid-template-columns: 160px minmax(0, 1fr) 190px; gap: 18px; align-items: center; min-height: 48px; padding: 4px 12px; border-radius: 8px; text-decoration: none; }
 .barras a:hover { background: var(--bruma); }
 .barras a[aria-current] { font-weight: 700; background: var(--bruma); }
-.pista { display: flex; align-items: center; gap: 10px; border-left: 1px solid #c9c4dc; min-height: 26px; }
+.pista { display: flex; align-items: center; gap: 10px; border-left: 1px solid var(--borde); min-height: 26px; }
 .barra { height: 16px; border-radius: 0 4px 4px 0; background: var(--apagado); }
 [aria-current] .barra { background: var(--cobalto); }
 .nota { color: var(--suave); font-size: var(--t-detalle); font-weight: 500; }
@@ -136,30 +182,37 @@ h2 { font-stretch: 105%; } /* más estrecha en las secciones: la ancha queda par
 .valor { white-space: nowrap; } /* que "42 %" no se parta en dos líneas */
 
 /* Botón para desplegar lo que no cabe de entrada */
-.mas { display: flex; align-items: center; justify-content: center; min-height: 48px; margin: 24px auto 0; padding: 10px 24px; border: 1px solid var(--cobalto); border-radius: 10px; background: #fff; color: var(--cobalto); font: 600 var(--t-detalle)/1.25 Figtree, sans-serif; cursor: pointer; }
-.mas:hover { background: var(--cobalto); color: #fff; }
+.mas { display: flex; align-items: center; justify-content: center; min-height: 48px; margin: 24px auto 0; padding: 10px 24px; border: 1px solid var(--cobalto); border-radius: 10px; background: var(--superficie); color: var(--cobalto); font: 600 var(--t-detalle)/1.25 Figtree, sans-serif; cursor: pointer; }
+.mas:hover { background: var(--cobalto); color: var(--simbolo); }
 
-/* ---------- Buscador ---------- */
-#buscador { width: min(600px, calc(100vw - 32px)); height: min(680px, calc(100dvh - 64px)); padding: 0; border: 0; border-radius: 14px; background: #fff; color: var(--tinta); overflow: hidden; }
-#buscador[open] { display: flex; flex-direction: column; }
-#buscador::backdrop { background: rgb(23 18 46 / .7); }
-.buscador-cabeza { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; padding: 18px 20px 14px; border-bottom: 1px solid #cbc5e0; }
-.buscador-cabeza h2 { font-size: var(--t-grupo); }
-#cerrar { min-height: 44px; padding: 0 10px; border: 0; background: none; color: var(--cobalto); font: 600 var(--t-detalle) Figtree, sans-serif; cursor: pointer; }
-#cerrar:hover { text-decoration: underline; }
-#busqueda { grid-column: 1 / -1; width: 100%; height: 50px; padding: 0 14px; border: 2px solid var(--suave); border-radius: 10px; background: #fff; color: inherit; font: 500 var(--t-texto) Figtree, sans-serif; }
+/* ---------- Ventanas: el buscador y la lista de todas las gráficas ---------- */
+.ventana { width: min(600px, calc(100vw - 32px)); height: min(680px, calc(100dvh - 64px)); padding: 0; border: 0; border-radius: 14px; background: var(--superficie); color: var(--tinta); overflow: hidden; }
+#todas { width: min(860px, calc(100vw - 32px)); height: min(780px, calc(100dvh - 64px)); } /* más ancha, para que quepan las barras */
+.ventana[open] { display: flex; flex-direction: column; }
+.ventana::backdrop { background: rgb(23 18 46 / .7); }
+.ventana-cabeza { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; padding: 18px 20px 14px; border-bottom: 1px solid var(--borde); }
+.ventana-cabeza h2 { font-size: var(--t-grupo); }
+.ventana-cabeza p { grid-column: 1 / -1; color: var(--suave); font-size: var(--t-detalle); line-height: 1.4; }
+.cerrar { min-height: 44px; padding: 0 10px; border: 0; background: none; color: var(--cobalto); font: 600 var(--t-detalle) Figtree, sans-serif; cursor: pointer; }
+.cerrar:hover { text-decoration: underline; }
+#busqueda { grid-column: 1 / -1; width: 100%; height: 50px; padding: 0 14px; border: 2px solid var(--suave); border-radius: 10px; background: var(--fondo); color: inherit; font: 500 var(--t-texto) Figtree, sans-serif; }
 #busqueda:focus { border-color: var(--cobalto); outline: none; }
-/* Solo se mueve la lista: la caja para escribir se queda siempre a la vista */
-#resultados { position: relative; flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 8px 12px 16px; }
-#resultados h3 { padding: 16px 10px 6px; color: var(--suave); font-size: var(--t-detalle); font-weight: 600; }
-#resultados ul { margin: 0; padding: 0; list-style: none; }
+/* Solo se mueve la lista: la cabecera se queda siempre a la vista */
+.ventana-lista { position: relative; flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 8px 12px 16px; }
+.ventana-lista h3 { padding: 16px 10px 6px; color: var(--suave); font-size: var(--t-detalle); font-weight: 600; }
+.ventana-lista ul { margin: 0; padding: 0; list-style: none; }
 #resultados a { display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 6px 10px; border-radius: 8px; line-height: 1.25; text-decoration: none; }
 #resultados a:hover, #resultados a:focus-visible, .filtrado > ul:first-of-type li:first-child a { background: var(--bruma); }
-#resultados a:focus-visible { outline-offset: -3px; }
 #resultados a[aria-current] { color: var(--cobalto); font-weight: 700; }
-#resultados img { flex: none; width: 77px; height: 36px; border-radius: 5px; object-fit: cover; background: #d9d5ea; }
+#resultados img { flex: none; width: 77px; height: 36px; border-radius: 5px; object-fit: cover; background: var(--hueco); }
 #resultados p { padding: 20px 10px; color: var(--suave); }
-#buscador-ayuda { padding: 14px 22px; border-top: 1px solid #cbc5e0; background: var(--bruma); color: #4a4562; font-size: var(--t-detalle); line-height: 1.4; }
+/* Gráficas sin barra: en columnas y con letra normal, para que no alarguen la lista */
+.sueltas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
+.sueltas a { display: flex; flex-wrap: wrap; align-items: baseline; align-content: center; gap: 0 8px; min-height: 44px; padding: 4px 10px; border-radius: 8px; line-height: 1.25; text-decoration: none; }
+.sueltas a:hover, .sueltas a[aria-current] { background: var(--bruma); }
+.sueltas a[aria-current] { font-weight: 700; }
+.ventana-lista a:focus-visible { outline-offset: -3px; } /* el contorno no se corta en los bordes */
+#buscador-ayuda { padding: 14px 22px; border-top: 1px solid var(--borde); background: var(--bruma); color: var(--medio); font-size: var(--t-detalle); line-height: 1.4; }
 
 /* Juegos agrupados por respuesta */
 /* Aquí el margen lateral lo pone cada parte por dentro, para que su fondo llegue de lado a lado */
@@ -178,6 +231,11 @@ h2 { font-stretch: 105%; } /* más estrecha en las secciones: la ancha queda par
 .grupo-juego { --tono: #fdecce; --linea: #e0b365; } /* ámbar */
 .grupo-justo { --tono: #dfeaf7; --linea: #93b5da; } /* azul claro */
 .grupo-no { --tono: #fbdedd; --linea: #e39c9a; }    /* rojizo */
+/* De noche, los mismos cuatro colores muy oscuros */
+[data-tema="oscuro"] .grupo-sirve { --tono: #10291f; --linea: #37795b; }
+[data-tema="oscuro"] .grupo-juego { --tono: #30230d; --linea: #87662a; }
+[data-tema="oscuro"] .grupo-justo { --tono: #14253d; --linea: #446a97; }
+[data-tema="oscuro"] .grupo-no { --tono: #361a1d; --linea: #8c4649; }
 /* El título se queda pegado arriba mientras se baja por su grupo; el del grupo siguiente lo empuja.
    Ocupa todo el ancho, con el mismo fondo, para tapar los juegos que pasan por debajo. */
 .grupo h3 {
@@ -186,9 +244,9 @@ h2 { font-stretch: 105%; } /* más estrecha en las secciones: la ancha queda par
   font-size: var(--t-grupo); font-weight: 700; line-height: 1.2;
 }
 .cuantos { margin-left: .4em; color: var(--suave); font-size: var(--t-detalle); font-weight: 600; white-space: nowrap; }
-.frase { color: #4a4562; }
+.frase { color: var(--medio); }
 .grupo .fichas { margin-top: 22px; }
-.grupo .senal, .grupo .cuantos { color: #4a4562; } /* algo más oscuro: se lee mejor sobre los fondos de color */
+.grupo .senal, .grupo .cuantos { color: var(--medio); } /* algo más oscuro: se lee mejor sobre los fondos de color */
 .fichas a { scroll-margin-top: 150px; } /* al moverse con el teclado, el título fijo no tapa el juego */
 /* Los dos círculos pequeños de cada juego */
 .pareja { position: relative; display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 12px; }
@@ -197,7 +255,7 @@ h2 { font-stretch: 105%; } /* más estrecha en las secciones: la ancha queda par
 
 /* Explicación: está escondida y sale encima al dejar el ratón */
 .pareja .senal { position: static; } /* para que el globo se alinee con la ficha y no se salga */
-.ayuda { position: absolute; z-index: 5; /* por encima del título fijo, que tiene un 4 */ left: 0; bottom: calc(100% + 8px); width: max-content; max-width: 100%; min-width: min(100%, 200px); padding: 10px 12px; border-radius: 8px; background: var(--tinta); color: #fff; font-size: var(--t-detalle); font-weight: 500; line-height: 1.4; visibility: hidden; opacity: 0; transition: opacity .12s; pointer-events: none; }
+.ayuda { position: absolute; z-index: 5; /* por encima del título fijo, que tiene un 4 */ left: 0; bottom: calc(100% + 8px); width: max-content; max-width: 100%; min-width: min(100%, 200px); padding: 10px 12px; border-radius: 8px; background: var(--globo); color: var(--globo-texto); font-size: var(--t-detalle); font-weight: 500; line-height: 1.4; visibility: hidden; opacity: 0; transition: opacity .12s; pointer-events: none; }
 @media (hover: hover) { .senal:hover .ayuda { visibility: visible; opacity: 1; } }
 
 /* Leyenda, justo encima de los juegos */
@@ -211,21 +269,22 @@ h2 { font-stretch: 105%; } /* más estrecha en las secciones: la ancha queda par
 /* Tarjeta de cada juego: caja blanca con borde fino y esquinas redondeadas.
    Las de una misma fila miden lo mismo aunque un nombre ocupe dos líneas. */
 .fichas a { display: block; padding-bottom: 14px; border: 1px solid var(--linea); border-radius: 12px; background: #fff; text-decoration: none; transition: border-color .15s, box-shadow .15s; }
+[data-tema="oscuro"] .fichas a { background: color-mix(in srgb, var(--tono) 91%, #fff); } /* un poco más clara que el fondo de su grupo */
 .fichas a:hover { border-color: var(--tinta); box-shadow: 0 0 0 1px var(--tinta); } /* el borde se marca al pasar el ratón */
 .fichas a > :not(.marco) { margin-inline: 14px; } /* el texto no se pega a los bordes; la imagen sí llega a ellos */
-.fichas img { display: block; width: 100%; aspect-ratio: 460 / 215; object-fit: cover; background: #d9d5ea; }
+.fichas img { display: block; width: 100%; aspect-ratio: 460 / 215; object-fit: cover; background: var(--hueco); }
 .marco { display: block; overflow: hidden; border-radius: 11px 11px 0 0; }
 .fichas b { display: block; margin-top: 8px; line-height: 1.3; }
 .fichas a:hover b { text-decoration: underline; }
 
 .columnas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 26px 40px; margin-top: 24px; }
-footer { background: var(--tinta); color: #cfc9e8; padding: 30px var(--lado); font-size: var(--t-detalle); }
+footer { border-top: 1px solid var(--borde); background: var(--noche); color: #cfc9e8; padding: 30px var(--lado); font-size: var(--t-detalle); }
 footer p { max-width: 80ch; }
 
 /* ---------- Móvil ---------- */
 @media (max-width: 700px) {
-  /* El buscador ocupa toda la pantalla, para que quepa con el teclado abierto */
-  #buscador { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; border-radius: 0; }
+  /* Las ventanas ocupan toda la pantalla: así cabe el buscador con el teclado abierto */
+  .ventana, #todas { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; border-radius: 0; }
   .senales { grid-template-columns: 1fr; }
   .senales li { gap: 14px; }
   .senales .circulo { font-size: 23px; }
@@ -267,8 +326,8 @@ footer p { max-width: 80ch; }
    Todo va dentro de esta condición: quien tenga las animaciones desactivadas en su equipo no ve ninguna. */
 .portada { background-position: 50% 20%; background-size: cover; } /* la imagen anterior, igual colocada que la nueva */
 @media (prefers-reduced-motion: no-preference) {
-  /* El buscador aparece con suavidad */
-  #buscador[open] { animation: subir .2s ease-out; }
+  /* Las ventanas aparecen con suavidad */
+  .ventana[open] { animation: subir .2s ease-out; }
 
   /* Portada: la imagen nueva aparece sobre la anterior y se asienta despacio */
   #fondo.aparece { animation: asentar 1.4s cubic-bezier(.2, .7, .2, 1) backwards; }

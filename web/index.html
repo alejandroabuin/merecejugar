@@ -8,6 +8,15 @@
   <meta name="description" content="Comprueba si tu tarjeta gráfica te sirve para un juego, según opiniones de jugadores que tienen la misma.">
   <!-- Las dos tipografías: Anybody (títulos anchos) y Figtree (textos) -->
   <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..150,500..900&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Pone el modo claro u oscuro antes de dibujar nada, para que no haya un destello blanco al abrir.
+       Manda lo que se eligió la última vez; si nunca se ha elegido, lo que tenga puesto el equipo. -->
+  <script>
+    (() => {
+      let tema = null;
+      try { tema = localStorage.getItem("tema"); } catch { /* algunos navegadores no dejan guardar: seguimos sin ello */ }
+      document.documentElement.dataset.tema = tema || (matchMedia("(prefers-color-scheme: dark)").matches ? "oscuro" : "claro");
+    })();
+  </script>
   <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
@@ -24,6 +33,7 @@
       <a href="#misjuegos" data-ir="misjuegos"><span class="largo">Tus juegos</span><span class="corto">Juegos</span></a>
       <a href="#metodo" data-ir="metodo"><span class="largo">Cómo se calcula</span><span class="corto">Cálculo</span></a>
     </div>
+    <button type="button" class="tema"></button>
   </nav>
 
   <main>
@@ -31,6 +41,8 @@
     <section class="portada" id="inicio" aria-label="Tu pregunta">
       <img id="fondo" alt="">
       <a class="marca" href="#/">merece jugar</a>
+      <!-- Cambia entre modo claro y oscuro. El dibujo y el texto los pone app.js -->
+      <button type="button" class="tema con-texto"></button>
       <div class="dentro">
         <h1 id="pregunta">
           ¿Me sirve una
@@ -67,15 +79,24 @@
     </section>
   </main>
   <!-- BUSCADOR: una ventana que sirve para las gráficas y para los juegos. La rellena app.js -->
-  <dialog id="buscador" aria-labelledby="buscador-titulo">
-    <div class="buscador-cabeza">
+  <dialog id="buscador" class="ventana" aria-labelledby="buscador-titulo">
+    <div class="ventana-cabeza">
       <h2 id="buscador-titulo"></h2>
-      <button type="button" id="cerrar">Cerrar</button>
+      <button type="button" class="cerrar">Cerrar</button>
       <input type="search" id="busqueda" aria-labelledby="buscador-titulo" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
     </div>
-    <div id="resultados"></div>
+    <div id="resultados" class="ventana-lista"></div>
     <!-- Solo se enseña al elegir gráfica -->
     <p id="buscador-ayuda">¿No sabes cuál tienes? En Windows, pulsa Ctrl + Mayús + Esc, entra en Rendimiento y busca GPU: ahí sale su nombre.</p>
+  </dialog>
+  <!-- TODAS LAS GRÁFICAS: ventana con el porcentaje de cada una en el juego elegido. La rellena app.js -->
+  <dialog id="todas" class="ventana" aria-labelledby="todas-titulo">
+    <div class="ventana-cabeza">
+      <h2 id="todas-titulo"></h2>
+      <button type="button" class="cerrar">Cerrar</button>
+      <p>Porcentaje de opiniones que mencionan problemas de rendimiento: cuanto menos, mejor. De menos a más potente.</p>
+    </div>
+    <div id="todas-lista" class="ventana-lista"></div>
   </dialog>
   <footer>
     <p>Maqueta con datos del <span id="fecha">último recuento</span>. Opiniones, requisitos e imágenes obtenidos de Steam, tal cual y sin garantía. Esta web no tiene relación con Valve.</p>

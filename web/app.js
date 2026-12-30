@@ -138,32 +138,18 @@ function pintarRespuesta(g, j) {
     </ul>`;
 }
 
-// Gráfico de barras: quejas del mismo juego con cada gráfica, de menos a más potente.
-// Con casi cincuenta gráficas sería eterno, así que de entrada salen la tuya y las más parecidas.
-const CERCANAS = 12;
-function pintarComparacion(g, j) {
-  // Una gráfica que no llega al mínimo no lleva barra: suele tener pocas quejas porque casi nadie
-  // compra el juego con ella, y una barra corta la haría parecer la mejor.
-  const conBarra = (x) => x.leidas >= MINIMO && !noLlega(x);
-  const orden = [...datos.graficas].sort((a, b) => a.potencia - b.potencia);
-  const todas = abiertos.has("graficas");
-  // Las más parecidas en potencia que tengan datos. La elegida sale siempre, aunque no los tenga.
-  const lejos = (o) => Math.abs(Math.log(o.potencia / g.potencia));
-  const cerca = new Set([g, ...orden.filter((o) => o !== g && conBarra(j.graficas[o.id])).sort((a, b) => lejos(a) - lejos(b)).slice(0, CERCANAS - 1)]);
-  const visibles = todas ? orden : orden.filter((o) => cerca.has(o));
+// ---------- Comparación con otras gráficas ----------
+// Una gráfica que no llega al mínimo no lleva barra: suele tener pocas quejas porque casi nadie
+// compra el juego con ella, y una barra corta la haría parecer la mejor.
+const conBarra = (x) => x.leidas >= MINIMO && !noLlega(x);
+const porPotencia = () => [...datos.graficas].sort((a, b) => a.potencia - b.potencia);
+
+// Dibuja las barras de una lista de gráficas. Lo usan la página y la ventana con todas.
+function barras(lista, g, j) {
   // La barra más larga ocupa casi todo el ancho; nunca usamos menos de un 20 % de tope,
   // para que un 2 % no parezca enorme.
-  const validas = visibles.map((o) => j.graficas[o.id]).filter(conBarra);
-  const tope = Math.max(20, ...validas.map(porcentaje));
-  // En algunos juegos casi nadie indica su gráfica al opinar. Un gráfico casi vacío no ayuda: lo decimos y ya está.
-  if (orden.filter((o) => conBarra(j.graficas[o.id])).length < 3) {
-    $("comparar").innerHTML = `
-      <h2>${limpio(j.nombre)} con otras gráficas</h2>
-      <p class="bajada">Muy pocos jugadores han indicado su gráfica al opinar sobre este juego, así que todavía no podemos compararlas.</p>
-      <p class="bajada"><a class="fuera" href="https://store.steampowered.com/app/${j.id}/?l=spanish#app_reviews_hash">Leer las opiniones en Steam</a></p>`;
-    return;
-  }
-  const filas = visibles.map((o, fila) => {
+  const tope = Math.max(20, ...lista.map((o) => j.graficas[o.id]).filter(conBarra).map(porcentaje));
+  return `<ul class="barras">${lista.map((o, fila) => {
     const x = j.graficas[o.id];
     const barra = conBarra(x)
       ? `<span class="barra" style="width:${(porcentaje(x) / tope) * 82}%"></span><span class="valor">${porcentaje(x)} %</span>`
@@ -171,15 +157,50 @@ function pintarComparacion(g, j) {
     return `<li style="--fila:${fila}"><a href="${enlace(o.id, j.id)}" ${o.id === g.id ? 'aria-current="true"' : ""}>
       <span>${o.nombre}</span><span class="pista">${barra}</span>
       <span class="nota detalle">${x.quejas} de ${opiniones(x.leidas)}</span></a></li>`;
-  });
-  $("comparar").innerHTML = `
-    <h2>${limpio(j.nombre)} con otras gráficas</h2>
-    <p class="bajada">Porcentaje de opiniones que mencionan problemas de rendimiento: cuanto menos, mejor. ${todas ? "Van" : "Salen la tuya y las más parecidas,"} de menos a más potente.</p>
-    <ul class="barras">${filas.join("")}</ul>
-    <button type="button" class="mas" data-abrir="graficas" aria-expanded="${todas}">${todas ? "Ver solo las parecidas" : `Ver las ${orden.length} gráficas`}</button>
-    <p class="bajada"><a class="fuera" href="https://store.steampowered.com/app/${j.id}/?l=spanish#app_reviews_hash">Leer las opiniones en Steam</a></p>`;
+  }).join("")}</ul>`;
 }
 
+// En la página salen solo la tuya y las más parecidas. Las demás se ven en una ventana aparte.
+const CERCANAS = 12;
+function pintarComparacion(g, j) {
+  const orden = porPotencia();
+  const enSteam = `<p class="bajada"><a class="fuera" href="https://store.steampowered.com/app/${j.id}/?l=spanish#app_reviews_hash">Leer las opiniones en Steam</a></p>`;
+  // En algunos juegos casi nadie indica su gráfica al opinar. Un gráfico casi vacío no ayuda: lo decimos y ya está.
+  if (orden.filter((o) => conBarra(j.graficas[o.id])).length < 3) {
+    $("comparar").innerHTML = `
+      <h2>${limpio(j.nombre)} con otras gráficas</h2>
+      <p class="bajada">Muy pocos jugadores han indicado su gráfica al opinar sobre este juego, así que todavía no podemos compararlas.</p>
+      ${enSteam}`;
+    return;
+  }
+  // Las más parecidas en potencia que tengan datos. La elegida sale siempre, aunque no los tenga.
+  const lejos = (o) => Math.abs(Math.log(o.potencia / g.potencia));
+  const cerca = new Set([g, ...orden.filter((o) => o !== g && conBarra(j.graficas[o.id])).sort((a, b) => lejos(a) - lejos(b)).slice(0, CERCANAS - 1)]);
+  $("comparar").innerHTML = `
+    <h2>${limpio(j.nombre)} con otras gráficas</h2>
+    <p class="bajada">Porcentaje de opiniones que mencionan problemas de rendimiento: cuanto menos, mejor. Salen la tuya y las más parecidas, de menos a más potente.</p>
+    ${barras(orden.filter((o) => cerca.has(o)), g, j)}
+    <button type="button" class="mas" id="ver-todas" aria-haspopup="dialog">Ver las ${orden.length} gráficas</button>
+    ${enSteam}`;
+}
+
+// Ventana con todas las gráficas: la página no se alarga y al cerrarla se sigue donde se estaba.
+// Primero van las que tienen porcentaje. Las otras no llevan barra, así que se juntan al final ocupando poco.
+function abrirTodas() {
+  const { g, j } = elegido();
+  const orden = porPotencia();
+  const sueltas = (titulo, lista, nota) => (lista.length ? `<h3>${titulo}</h3><ul class="sueltas">${lista.map((o) => `
+    <li><a href="${enlace(o.id, j.id)}" ${o === g ? 'aria-current="true"' : ""}>${o.nombre} <span class="nota">${nota(j.graficas[o.id])}</span></a></li>`).join("")}</ul>` : "");
+  $("todas-titulo").textContent = `${j.nombre} con cada gráfica`;
+  $("todas-lista").innerHTML = `
+    ${barras(orden.filter((o) => conBarra(j.graficas[o.id])), g, j)}
+    ${sueltas("Faltan opiniones para dar un porcentaje", orden.filter((o) => !conBarra(j.graficas[o.id]) && !noLlega(j.graficas[o.id])), (x) => opiniones(x.leidas))}
+    ${sueltas("No llegan a lo que pide el juego", orden.filter((o) => noLlega(j.graficas[o.id])), (x) => (x.requisito === "sin-rayos" ? "no es compatible" : "bajo el mínimo"))}`;
+  $("todas").showModal();
+  // Se abre con tu gráfica a la vista; si no tiene barra, desde el principio.
+  const actual = document.querySelector("#todas-lista .barras [aria-current]");
+  $("todas-lista").scrollTop = actual ? actual.offsetTop - $("todas-lista").clientHeight / 2 : 0;
+}
 // Frases que salen al dejar el ratón sobre los círculos de un juego concreto.
 function explicar(x, r, g) {
   return {
@@ -207,7 +228,7 @@ function leyenda() {
       <dd>${estados.map(([tipo, texto]) => `<span>${circulo({ tipo })}${texto}</span>`).join("")}</dd></div>`).join("")}</dl>`;
 }
 
-// Partes desplegadas por el usuario: "graficas" o el nombre de un grupo de juegos.
+// Grupos de juegos que ha desplegado el usuario.
 // Se recuerdan al cambiar de juego y también en el historial, para que Atrás deje todo igual.
 let abiertos = new Set();
 const PRIMEROS = 12; // juegos que se ven de cada grupo antes de pulsar "Ver todos"
@@ -302,7 +323,7 @@ function prepararMovimiento() {
   vigia.disconnect(); // olvida las de la elección anterior, que ya no existen
   if (sinMovimiento.matches) return;
   // Las barras se animan siempre, porque cambian con cada juego. Las tarjetas, solo en la primera consulta.
-  document.querySelectorAll(cascadaVista ? ".barras" : ".barras, .fichas a").forEach((x) => {
+  document.querySelectorAll(cascadaVista ? "#comparar .barras" : "#comparar .barras, .fichas a").forEach((x) => {
     x.classList.add("espera");
     vigia.observe(x);
   });
@@ -366,17 +387,50 @@ function guardarSitio() {
   history.replaceState({ y: scrollY, abiertos: [...abiertos] }, "");
 }
 
-// Despliega o pliega una parte larga y vuelve a dibujar solo esa sección.
+// Despliega o pliega un grupo de juegos y vuelve a dibujar solo esa sección.
 function desplegar(parte) {
   const { g, j } = elegido();
   const cerrar = abiertos.has(parte);
   if (cerrar) abiertos.delete(parte); else abiertos.add(parte);
   const antes = scrollY;
-  if (parte === "graficas") pintarComparacion(g, j); else pintarMisJuegos(g, j);
+  pintarMisJuegos(g, j);
   scrollTo(0, antes); // al desplegar, lo que se estaba mirando no se mueve
-  if (cerrar) irA(parte === "graficas" ? "comparar" : `grupo-${parte}`, true); // al plegar, subimos al principio
+  if (cerrar) irA(`grupo-${parte}`, true); // al plegar, subimos al principio
   else document.querySelector(`[data-abrir="${parte}"]`)?.focus({ preventScroll: true });
 }
+
+// ---------- Modo claro u oscuro ----------
+const LUNA = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>`;
+const SOL = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>`;
+// Los botones dicen a qué modo se cambia, no en cuál se está.
+function pintarTema() {
+  const otro = document.documentElement.dataset.tema === "oscuro" ? "claro" : "oscuro";
+  document.querySelectorAll(".tema").forEach((b) => {
+    const texto = `Modo ${otro}`;
+    b.innerHTML = (otro === "oscuro" ? LUNA : SOL) + (b.matches(".con-texto") ? texto : "");
+    b.setAttribute("aria-label", texto);
+    if (!b.matches(".con-texto")) b.title = texto; // el de la barra es solo un dibujo: el nombre sale al pasar el ratón
+  });
+}
+function cambiarTema() {
+  const tema = document.documentElement.dataset.tema === "oscuro" ? "claro" : "oscuro";
+  document.documentElement.dataset.tema = tema;
+  try { localStorage.setItem("tema", tema); } catch { /* no se puede guardar: valdrá hasta que se cierre la página */ }
+  pintarTema();
+}
+function prepararTema() {
+  pintarTema();
+  document.querySelectorAll(".tema").forEach((b) => b.addEventListener("click", cambiarTema));
+  // Si el equipo pasa a oscuro al anochecer, la web también, salvo que la persona ya haya elegido.
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
+    try { if (localStorage.getItem("tema")) return; } catch { /* sin nada guardado, seguimos al equipo */ }
+    document.documentElement.dataset.tema = e.matches ? "oscuro" : "claro";
+    pintarTema();
+  });
+}
+
+// ---------- Ventanas ----------
+const cerrarVentanas = () => document.querySelectorAll(".ventana[open]").forEach((v) => v.close());
 
 // ---------- Buscador ----------
 // Deja un texto listo para comparar: sin tildes, sin mayúsculas y sin espacios ni signos.
@@ -506,6 +560,7 @@ async function pintar() {
 
 // Arranque: carga los datos, prepara los botones y se queda atento a los cambios.
 async function arrancar() {
+  prepararTema(); // lo primero, para que el botón funcione aunque fallen los datos
   try {
     datos = await traer("datos/indice.json");
     for (const j of datos.juegos) j.cartel = imagen(j.cartel);
@@ -521,22 +576,24 @@ async function arrancar() {
   $("juego").addEventListener("click", () => abrirBuscador("juego"));
   $("busqueda").addEventListener("input", pintarResultados);
   $("buscador").addEventListener("keydown", teclasBuscador);
-  $("cerrar").addEventListener("click", () => $("buscador").close());
-  // Pulsar fuera de la ventana también la cierra.
-  $("buscador").addEventListener("click", (e) => { if (e.target === $("buscador")) $("buscador").close(); });
+  // Las dos ventanas se cierran con su botón y también al pulsar fuera de ellas.
+  for (const ventana of document.querySelectorAll(".ventana")) {
+    ventana.addEventListener("click", (e) => { if (e.target === ventana || e.target.closest(".cerrar")) ventana.close(); });
+  }
   $("copiar").addEventListener("click", copiar);
 
   // Un solo vigilante para todos los enlaces, también los que se vuelven a dibujar.
   document.addEventListener("click", (e) => {
     const boton = e.target.closest("[data-abrir]");
     if (boton) return desplegar(boton.dataset.abrir);
+    if (e.target.closest("#ver-todas")) return abrirTodas();
     const a = e.target.closest("a");
     if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; // abrir en otra pestaña sigue funcionando
     if (a.dataset.ir) {
       e.preventDefault();
       irA(a.dataset.ir);
     } else if (a.hash.startsWith("#/")) {
-      $("buscador").close(); // por si se ha elegido desde el buscador
+      cerrarVentanas(); // por si se ha elegido desde una de ellas
       guardarSitio();
       if (a.hash === location.hash) irA("inicio"); // es lo que ya se está viendo: subimos a la respuesta
     }
@@ -547,6 +604,7 @@ async function arrancar() {
   const recordar = () => { if (history.state?.abiertos) abiertos = new Set(history.state.abiertos); };
   recordar();
   addEventListener("hashchange", async () => {
+    cerrarVentanas(); // al pulsar Atrás con una abierta, hablaría de lo que ya no se está viendo
     recordar();
     if (!(await pintar())) return;
     scrollTo(0, history.state?.y ?? 0); // si volvemos atrás, al mismo sitio; si es nueva, arriba
